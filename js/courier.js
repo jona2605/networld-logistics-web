@@ -13,6 +13,8 @@ const courierForm = document.querySelector('#form-cotizador');
 if (courierForm) {
   const weight = document.querySelector('#peso-cotizador');
   const rateLine = document.querySelector('#tarifa-cotizador');
+  const minus = document.querySelector('#restar-cotizador');
+  const plus = document.querySelector('#sumar-cotizador');
   const error = document.querySelector('#error-cotizador');
   const result = document.querySelector('#resultado-cotizador');
   const total = document.querySelector('#total-cotizador');
@@ -30,27 +32,29 @@ if (courierForm) {
       ? `${money.format(cents / 100)}/lb · Tarifa de temporada hasta el 31 de diciembre de 2026.`
       : `${money.format(cents / 100)}/lb · Tarifa estándar.`;
   };
-  const clearResult = () => {
-    result.hidden = confirmLink.hidden = true;
-    confirmLink.removeAttribute('href');
-    error.hidden = true;
-    weight.removeAttribute('aria-invalid');
-    updateRate();
-  };
-  weight.addEventListener('input', clearResult);
-  courierForm.noValidate = true;
-  courierForm.addEventListener('submit', event => {
-    event.preventDefault();
-    clearResult();
+  const readPounds = () => {
     const raw = weight.value.trim();
-    if (!/^\d{1,7}(?:[.,]\d{1,2})?$/.test(raw) || Number(raw.replace(',', '.')) <= 0 || Number(raw.replace(',', '.')) > 999) {
-      error.textContent = 'Ingresá un peso mayor que 0 y de hasta 999 lb, con un máximo de dos decimales. Si no conocés el peso o tu paquete excede ese rango, escribinos por WhatsApp.';
-      error.hidden = false;
+    const value = Number(raw.replace(',', '.'));
+    return /^\d{1,7}(?:[.,]\d{1,2})?$/.test(raw) && value > 0 && value <= 999 ? value : null;
+  };
+  const render = (showErrors = true) => {
+    const pounds = readPounds();
+    const invalid = pounds === null && !!weight.value.trim() && showErrors;
+    minus.disabled = pounds === null || pounds <= 0.5;
+    plus.disabled = pounds === 999;
+    error.hidden = !invalid;
+    if (invalid) {
+      error.textContent = 'Ingresá un peso mayor que 0 y hasta 999 lb, con un máximo de dos decimales.';
       weight.setAttribute('aria-invalid', 'true');
-      weight.focus();
-      return;
+    } else {
+      weight.removeAttribute('aria-invalid');
     }
-    const pounds = Number(raw.replace(',', '.'));
+    if (pounds === null) {
+      updateRate();
+      result.hidden = confirmLink.hidden = true;
+      confirmLink.removeAttribute('href');
+      return false;
+    }
     const rate = currentRate();
     updateRate(rate);
     const billablePounds = Math.ceil(pounds);
@@ -58,10 +62,31 @@ if (courierForm) {
     const display = money.format(totalCents / 100);
     const msg = `Hola, CheroBox. Quiero confirmar un estimado de envío Miami → El Salvador. Peso aproximado: ${pounds} lb. Peso cobrado en este estimado: ${billablePounds} lb. Tarifa aplicada: ${money.format(rate.cents / 100)}/lb. Envío estimado: ${display} USD. Comparto el enlace o la descripción del producto:`;
     confirmLink.href = `https://wa.me/50374209546?text=${encodeURIComponent(msg)}`;
+    const changed = total.textContent !== `${display} USD`;
     total.textContent = `${display} USD`;
     billedWeight.textContent = `Peso para el cálculo: ${billablePounds} lb.`;
     result.hidden = confirmLink.hidden = false;
-  });
-  updateRate();
+    if (changed && typeof result.animate === 'function' && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      result.getAnimations().forEach(animation => animation.cancel());
+      result.animate([{opacity: 0.7, transform: 'translateY(3px)'}, {opacity: 1, transform: 'translateY(0)'}], {duration: 220, easing: 'ease-out'});
+    }
+    return true;
+  };
+  const nudge = direction => {
+    const pounds = readPounds();
+    const next = Math.min(999, Math.max(0.5, Math.round(((pounds ?? 0) + direction * 0.5) * 100) / 100));
+    weight.value = String(next);
+    render();
+    if ((direction < 0 && minus.disabled) || (direction > 0 && plus.disabled)) weight.focus();
+  };
+  courierForm.noValidate = true;
+  courierForm.addEventListener('submit', event => { event.preventDefault(); render(); });
+  weight.addEventListener('input', () => render(!/[.,]$/.test(weight.value)));
+  weight.addEventListener('blur', () => render());
+  minus.addEventListener('click', () => nudge(-1));
+  plus.addEventListener('click', () => nudge(1));
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) render(false); });
+  confirmLink.addEventListener('click', event => { if (!render()) event.preventDefault(); });
+  render(false);
   courierForm.hidden = false;
 }

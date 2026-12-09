@@ -8,31 +8,36 @@
 <section class="section chero-quote" id="cotizador" aria-labelledby="titulo-cotizador">
   <div class="chero-wrap">
     <div class="chero-quote-grid">
-      <header class="section-title">
-        <p class="eyebrow">Miami → El Salvador</p>
-        <h2 id="titulo-cotizador">Estimá tu envío</h2>
-        <p>Ingresá el peso aproximado de tu paquete y mirá cuánto podría costar traerlo.</p>
-        <p id="condiciones-cotizador">Precio estimado. Confirmamos el total por WhatsApp después de pesar tu paquete en nuestra bodega de Miami. Aplican restricciones según el producto, la cantidad y el valor de la compra.</p>
+      <header class="chero-quote-intro">
+        <p class="chero-quote-brand"><b>CHERO<span>BOX</span></b><small>by Networld Logistics</small></p>
+        <p class="chero-quote-route">Miami <span aria-hidden="true">→</span><span class="chero-quote-sr"> a </span> El Salvador</p>
+        <h2 id="titulo-cotizador">De Miami a<br class="chero-quote-break"> tus manos.</h2>
+        <p class="chero-quote-tagline">Cotizá tu envío en segundos.</p>
+        <img class="chero-quote-mascot" src="../assets/cherobox/chero-mascot.webp" alt="" width="1122" height="1402" loading="lazy" decoding="async">
       </header>
       <div class="chero-quote-card">
         <form id="form-cotizador" hidden>
           <label for="peso-cotizador">Peso aproximado en libras</label>
-          <input id="peso-cotizador" type="text" inputmode="decimal" maxlength="11" autocomplete="off" placeholder="Ej. 2.5" aria-describedby="tarifa-cotizador error-cotizador" required>
+          <div class="chero-quote-stepper">
+            <button type="button" id="restar-cotizador" aria-label="Restar media libra" disabled>−</button>
+            <input id="peso-cotizador" type="text" inputmode="decimal" maxlength="11" autocomplete="off" placeholder="Ej. 2.5" aria-describedby="tarifa-cotizador regla-cotizador error-cotizador">
+            <button type="button" id="sumar-cotizador" aria-label="Sumar media libra">+</button>
+          </div>
           <p id="tarifa-cotizador"></p>
-          <p class="chero-quote-rule">Redondeamos el peso hacia arriba a la libra entera.</p>
+          <p class="chero-quote-rule" id="regla-cotizador">Redondeamos el peso hacia arriba a la libra entera.</p>
           <p id="error-cotizador" role="alert" hidden></p>
-          <button class="button outline" type="submit">Calcular estimado</button>
         </form>
-        <div class="chero-quote-result" role="status" id="resultado-cotizador" hidden>
+        <div class="chero-quote-result" id="resultado-cotizador" role="status" aria-atomic="true" hidden>
           <span>Envío estimado</span>
           <strong id="total-cotizador"></strong>
           <small id="libras-cobradas-cotizador"></small>
         </div>
         <a class="button green" id="confirmar-cotizador" href="https://wa.me/50374209546" target="_blank" rel="noopener noreferrer" data-tracking-event="click_courier_estimate_whatsapp" hidden>Confirmar por WhatsApp</a>
         <div class="chero-quote-help">
-          <p><strong>¿No sabés el peso?</strong> Mandanos el enlace o la descripción del producto.</p>
-          <a id="ayuda-cotizador" href="https://wa.me/50374209546?text=Hola%20CheroBox.%20Quiero%20cotizar%20un%20env%C3%ADo%2C%20pero%20no%20tengo%20el%20peso.%20Este%20es%20el%20enlace%20o%20la%20descripci%C3%B3n%3A" target="_blank" rel="noopener noreferrer" data-tracking-event="click_courier_unknown_weight_whatsapp">Consultar por WhatsApp</a>
+          <a class="button outline" id="ayuda-cotizador" href="https://wa.me/50374209546?text=Hola%20CheroBox.%20Quiero%20cotizar%20un%20env%C3%ADo%2C%20pero%20no%20tengo%20el%20peso.%20Este%20es%20el%20enlace%20o%20la%20descripci%C3%B3n%3A" target="_blank" rel="noopener noreferrer" data-tracking-event="click_courier_unknown_weight_whatsapp">No sé el peso</a>
+          <p>Mandanos el enlace o la descripción del producto.</p>
         </div>
+        <p id="condiciones-cotizador"><strong>Precio estimado.</strong> Confirmamos el total por WhatsApp después de pesar tu paquete en nuestra bodega de Miami. Aplican restricciones según el producto, la cantidad y el valor de la compra.</p>
       </div>
     </div>
   </div>
